@@ -1,0 +1,4 @@
+# disable everything at the root and hand-pick what to re-enable
+/*
+!/.gitignore
+!/init.el
