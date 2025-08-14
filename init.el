@@ -204,21 +204,6 @@
    '(magit-insert-error-header magit-insert-diff-filter-header
                                magit-insert-head-branch-header
                                magit-insert-upstream-branch-header))
- '(magit-status-sections-hook
-   '(magit-insert-status-headers magit-insert-merge-log
-                                 magit-insert-rebase-sequence
-                                 magit-insert-am-sequence
-                                 magit-insert-sequencer-sequence
-                                 magit-insert-bisect-output
-                                 magit-insert-bisect-rest
-                                 magit-insert-bisect-log
-                                 magit-insert-untracked-files
-                                 magit-insert-unstaged-changes
-                                 magit-insert-staged-changes
-                                 magit-insert-stashes
-                                 magit-insert-unpushed-to-pushremote
-                                 magit-insert-unpushed-to-upstream-or-recent
-                                 hrt-insert-release-cadence))
  '(magit-status-show-hashes-in-headers nil)
  '(package-selected-packages
    '(highlight-doxygen fira-code-mode clang-format rainbow-delimiters z3-mode
@@ -257,6 +242,9 @@
 ;;   :config (company-quickhelp-mode 1)
 ;;   :bind ("<C-tab>" . company-complete))
 
+
+(use-package cherry-blossom-theme
+  :ensure t)
 
 (use-package helm
   :straight t)
@@ -709,8 +697,6 @@ This command does not push text to `kill-ring'."
 (require 'vc-annotate)
 (keymap-set vc-annotate-mode-map "m" 'magit-visit-ref)
 
-(require 'hrt-init)
-
 (use-package crontab-mode :ensure t)
 
 (setq x-alt-keysym 'meta)
@@ -785,49 +771,6 @@ This command does not push text to `kill-ring'."
   (command-execute 'windmove-right)
   (switch-to-buffer "*compilation*")
   (dotimes (_ 3) (command-execute 'windmove-up)))
-
-
-(use-package slack
-  :ensure t
-  :bind (("C-c S K" . slack-stop)
-         ("C-c S c" . slack-select-rooms)
-         ("C-c S u" . slack-select-unread-rooms)
-         ("C-c S U" . slack-user-select)
-         ("C-c S s" . slack-search-from-messages)
-         ("C-c S J" . slack-jump-to-browser)
-         ("C-c S j" . slack-jump-to-app)
-         ("C-c S e" . slack-insert-emoji)
-         ("C-c S E" . slack-message-edit)
-         ("C-c S r" . slack-message-add-reaction)
-         ("C-c S t" . slack-thread-show-or-create)
-         ("C-c S g" . slack-message-redisplay)
-         ("C-c S G" . slack-conversations-list-update-quick)
-         ("C-c S q" . slack-quote-and-reply)
-         ("C-c S Q" . slack-quote-and-reply-with-link)
-         (:map slack-mode-map
-               (("@" . slack-message-embed-mention)
-                ("#" . slack-message-embed-channel)))
-         (:map slack-thread-message-buffer-mode-map
-               (("C-c '" . slack-message-write-another-buffer)
-                ("@" . slack-message-embed-mention)
-                ("#" . slack-message-embed-channel)))
-         (:map slack-message-buffer-mode-map
-               (("C-c '" . slack-message-write-another-buffer)))
-         (:map slack-message-compose-buffer-mode-map
-               (("C-c '" . slack-message-send-from-buffer)))
-         )
-  :custom
-  (slack-extra-subscribed-channels (mapcar 'intern (list "some-channel")))
-  :config
-  (slack-register-team
-     :name "clojurians"
-     :token "xoxc-5154465498-5722780883063-8292115084005-499757c0f1ffc09a8266285cb4b2db369c400a654a6b8ea7e8d7e49d4d735a52"
-     :cookie "xoxd-KefSD4vQtA97EvFYzF1BFJhCnggvrXE%2BDrIN0bd4HoKPEu8Ad6qAqdSx9%2BEYbRZiyDOW1AR1i6Xq3mX8d%2FzvUTQj1lbTZ8wxCjysUkQ0seAnlqq7QBevvXyrhH0iT3rA0Z9rzwXLWwBbAmjp6arcwnuAlHmiZ%2BY3yWnTik2nAdBoaOpbfGwggzZX23pxmMjoibEHr3XgnXZxqTaViLU2GjP2oRFp; d-s=1738606030; lc=1736896534"
-     ;;; "xoxd-sssssssssss-88888888888-hhhhhhhhhhh-jjjjjjjjjj; d-s=888888888888; lc=888888888888"
-     :full-and-display-names t
-     :default t
-     :subscribed-channels nil ;; using slack-extra-subscribed-channels because I can change it dynamically
-     ))
 
 (use-package alert
   :commands (alert)
