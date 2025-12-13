@@ -50,7 +50,6 @@
  '(font-lock-function-call-face ((t (:foreground "#F94FA0"))))
  '(font-lock-number-face ((t (:inherit font-lock-constant-face))))
  '(font-lock-variable-use-face ((t (:foreground "color-230"))))
- '(helm-selection ((t (:extend t :background "#400040" :distant-foreground "black"))))
  '(highlight-doxygen-comment ((t (:inherit font-lock-comment-face :background "#000001"))))
  '(menu ((t (:background "black" :foreground "purple" :inverse-video nil :weight bold))))
  '(mode-line-inactive ((t (:foreground "purple"))))
@@ -176,15 +175,6 @@
  '(flycheck-keymap-prefix "\3f")
  '(flyspell-auto-correct-binding [ignore])
  '(gdb-many-windows t)
- '(helm-buffer-max-length 50)
- '(helm-completion-style 'helm)
- '(helm-full-frame nil)
- '(helm-locate-command "locate %s -e -A --regex %s")
- '(helm-locate-fuzzy-match t)
- '(helm-locate-fuzzy-sort-fn t)
- '(helm-rg-default-directory 'git-root)
- '(helm-rg-ripgrep-executable "/bin/rg")
- '(helm-show-completion-display-function 'helm-show-completion-default-display-function)
  '(indent-tabs-mode nil)
  '(inhibit-startup-screen t)
  '(ispell-dictionary nil)
@@ -246,15 +236,6 @@
 (use-package cherry-blossom-theme
   :ensure t)
 
-(use-package helm
-  :straight t)
-
-(use-package helm-rg
-  :ensure t
-  :bind ("C-c r" . helm-rg))
-
-(use-package helm-lsp :ensure t)
-
 ;; (use-package company-quickhelp
 ;;   :ensure t
 ;;   :bind (:map company-active-map
@@ -294,7 +275,7 @@
 ;; (setq recentf-max-saved-items 100)
 ;; (global-set-key "\C-x\ \C-r" 'recentf-open-files)
 (use-package recentf
-      :bind ("C-x C-r" . helm-recentf)
+      :bind ("C-x C-r" . recentf-open-files)
       :config
       (setq recentf-max-menu-items 15
             recentf-max-saved-items 100)
@@ -511,6 +492,29 @@
 (use-package hydra :ensure t)
 (use-package company)
 ;(use-package which-key :config (which-key-mode))
+(use-package counsel :ensure t)
+
+(use-package swiper
+  :ensure try
+  :config
+  (progn
+    (ivy-mode 1)
+    (setq ivy-use-virtual-buffers t)
+    (global-set-key "\C-s" 'swiper)
+    (global-set-key (kbd "C-c C-r") 'ivy-resume)
+    (global-set-key (kbd "C-c r") 'counsel-rg)
+    (global-set-key (kbd "M-x") 'counsel-M-x)
+    ;; (global-set-key (kbd "<f1> f") 'counsel-describe-function)
+    ;; (global-set-key (kbd "<f1> v") 'counsel-describe-variable)
+    ;; (global-set-key (kbd "<f1> l") 'counsel-load-library)
+    ;; (global-set-key (kbd "<f2> i") 'counsel-info-lookup-symbol)
+    ;; (global-set-key (kbd "<f2> u") 'counsel-unicode-char)
+    ;; (global-set-key (kbd "C-c g") 'counsel-git)
+    ;; (global-set-key (kbd "C-c j") 'counsel-git-grep)
+    ;; (global-set-key (kbd "C-c k") 'counsel-ag)
+    ;; (global-set-key (kbd "C-x l") 'counsel-locate)
+    ;; (global-set-key (kbd "C-S-o") 'counsel-rhythmbox)
+    ))
 
 (put 'upcase-region 'disabled nil)
 
@@ -526,20 +530,6 @@
   (if (y-or-n-p (format "Are you sure you want to close this frame? "))
       (delete-frame)
     (message "Cancelled frame close")))
-
-(helm-mode)
-(define-key global-map [remap find-file] #'helm-find-files)
-(define-key global-map [remap execute-extended-command] #'helm-M-x)
-(define-key global-map [remap switch-to-buffer] #'helm-mini)
-(global-set-key (kbd "M-y") 'helm-show-kill-ring)
-(global-set-key (kbd "C-c f f") 'helm-lsp-code-actions)
-
-(add-to-list 'display-buffer-alist
-             '("\\`\\*helm"
-               (display-buffer-in-side-window)
-               (window-height . 0.4)))
-
-(setq-default helm-display-function #'display-buffer)
 
 
 (when (daemonp)
@@ -582,13 +572,11 @@
 
 (add-hook 'eshell-pre-command-hook #'eshell-append-history)
 (add-hook 'eshell-mode-hook (lambda () (setq eshell-exit-hook nil)))
-(defun init-helm-eshell ()
-  "Initialize helm completions for eshell."
+(defun init-counsel-eshell ()
+  "Initialize counsel completions for eshell."
   (eshell-cmpl-initialize)
-  (define-key eshell-mode-map [remap eshell-pcomplete] 'helm-esh-pcomplete)
-  (define-key eshell-mode-map [remap eshell-next-matching-input] 'helm-eshell-prompts-all)
-  (define-key eshell-mode-map [remap eshell-previous-matching-input] 'helm-eshell-history))
-(add-hook 'eshell-mode-hook 'init-helm-eshell)
+  (define-key eshell-mode-map [remap eshell-previous-matching-input] 'counsel-esh-history))
+(add-hook 'eshell-mode-hook 'init-counsel-eshell)
 
 (use-package eat
   :ensure t)
@@ -710,7 +698,7 @@ This command does not push text to `kill-ring'."
 ;;    (egerrit-user-name "csherk")
 ;;    (egerrit-authenticate "nil")))
 
-(add-to-list 'load-path "/home/csherk/hrt-emacs-lisp/magit-gerrit/")
+(add-to-list 'load-path "/home/csherk/hrt-emacs-lisp-working/magit-gerrit/")
 
 
 (use-package magit-gerrit
